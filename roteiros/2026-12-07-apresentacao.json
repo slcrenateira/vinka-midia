@@ -1,0 +1,48 @@
+[
+ {
+  "logo": "intro",
+  "secs": 1.8
+ },
+ {
+  "title": "Quanto tempo seu negócio perde com tarefas repetitivas?",
+  "say": "Quanto tempo o seu negócio perde respondendo a mesma pergunta no WhatsApp, atualizando planilha na mão ou lembrando cliente de horário?"
+ },
+ {
+  "title": "Prazer, somos a vinka.",
+  "body": "Automação para pequenos negócios.",
+  "say": "Prazer, somos a vinka. A gente ajuda pequenos negócios a organizar e automatizar a rotina, para sobrar tempo para o que importa."
+ },
+ {
+  "tag": "Experiência real por trás",
+  "title": "Quem criou a vinka",
+  "items": [
+   "Especialista em óticas, +6 anos",
+   "Gestão e administração",
+   "Automações para rotinas bancárias e jurídicas"
+  ],
+  "say": "A vinka nasceu da experiência prática em gestão e administração. Nosso fundador é especialista no setor óptico, com mais de seis anos em óticas, e já criou automações para rotinas bancárias e jurídicas."
+ },
+ {
+  "tag": "O que fazemos",
+  "title": "Automação na sua rotina",
+  "items": [
+   "Atendimento e agendamento no WhatsApp com IA",
+   "Planilhas e relatórios automáticos",
+   "Lembretes e confirmações",
+   "Integração entre sistemas"
+  ],
+  "say": "Atendimento e agendamento no WhatsApp com inteligência artificial. Planilhas e relatórios que se atualizam sozinhos. Lembretes e confirmações automáticas. E integração entre os sistemas que você já usa."
+ },
+ {
+  "tag": "Onde atendemos",
+  "title": "Online para todo o Brasil",
+  "body": "Presencial em São Paulo.",
+  "say": "Atendimento online para todo o Brasil, e presencial em São Paulo."
+ },
+ {
+  "logo": "outro",
+  "title": "Conecte. Automatize. Cresça.",
+  "body": "Mande QUERO no direct",
+  "say": "Nossa missão é simplificar a rotina de pequenos negócios com automações práticas. Siga a vinka e mande quero no direct para conversar sobre o seu negócio."
+ }
+]

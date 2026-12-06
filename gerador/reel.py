@@ -1,8 +1,8 @@
 """Gera um Reel 1080x1920 da vinka.ia: cenas com texto animado (slide + fade), uma mp4 por cena, concat no fim.
 Uso: python3 reel.py roteiro.json saida.mp4
-roteiro.json: [{"tag": "...", "title": "...", "body": "...", "secs": 4}, ...]  (última cena = CTA)
+roteiro.json: lista de cenas {"say", "tag", "title", "body", "items": [...], "logo": "intro"|"outro", "secs"}
 """
-import json, subprocess, sys, os, textwrap
+import json, subprocess, sys, os
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1080, 1920, 30
@@ -10,21 +10,27 @@ BOLD = "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf"
 REG = "/usr/share/fonts/truetype/google-fonts/Poppins-Regular.ttf"
 if not os.path.exists(REG):
     REG = BOLD
-BG1, BG2 = (12, 14, 32), (40, 22, 90)
-ACCENT = (124, 92, 255)
-WHITE, SOFT = (255, 255, 255), (200, 200, 225)
+# identidade vinka (marca/logo.png): azul-marinho + degradê azul -> ciano, fundo branco
+NAVY, BLUE, CYAN = (1, 25, 81), (20, 90, 240), (0, 191, 253)
+GRAY, WHITE = (70, 84, 120), (255, 255, 255)
+LOGO = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "marca", "logo.png")).convert("RGBA")
 
 
-def gradient():
-    img = Image.new("RGB", (W, H))
+def lerp(a, b, t):
+    return tuple(int(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def background():
+    img = Image.new("RGB", (W, H), WHITE)
     d = ImageDraw.Draw(img)
-    for y in range(H):
-        t = y / H
-        d.line([(0, y), (W, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(BG1, BG2)))
+    for y in range(H):  # leve azulado embaixo
+        d.line([(0, y), (W, y)], fill=lerp(WHITE, (232, 240, 255), y / H))
+    for x in range(W):  # faixa degradê no rodapé
+        d.line([(x, H - 14), (x, H)], fill=lerp(BLUE, CYAN, x / W))
     return img
 
 
-BASE = gradient()
+BASE = background()
 
 
 def ease(t):
@@ -44,34 +50,78 @@ def wrap_px(d, text, font, maxw):
     return lines + [cur]
 
 
+def paste_logo(img, size, cy, a, small=False):
+    lg = LOGO.resize((size, size))
+    if a < 1:
+        lg.putalpha(lg.getchannel("A").point(lambda v: int(v * a)))
+    img.paste(lg, ((W - size) // 2, cy - size // 2), lg)
+
+
 def frame(scene, t, n, total):
     img = BASE.copy()
     d = ImageDraw.Draw(img, "RGBA")
-    # progresso no topo
-    d.rounded_rectangle([80, 120, W - 80, 132], 6, fill=(255, 255, 255, 40))
-    d.rounded_rectangle([80, 120, 80 + int((W - 160) * (n + 1) / total), 132], 6, fill=ACCENT)
-    d.text((80, 170), "@vinka.ia", font=ImageFont.truetype(BOLD, 40), fill=SOFT)
 
-    def block(text, font, color, y, delay, wrap):
+    if scene.get("logo") == "intro":  # logo cresce e aparece
+        a = ease(t / 0.9)
+        paste_logo(img, int(560 + 160 * a), H // 2 - 40, a)
+        return img
+
+    # progresso + marca no topo
+    d.rounded_rectangle([80, 120, W - 80, 130], 5, fill=NAVY + (25,))
+    x2 = 80 + int((W - 160) * (n + 1) / total)
+    for x in range(80, x2):
+        d.line([(x, 120), (x, 130)], fill=lerp(BLUE, CYAN, (x - 80) / (W - 160)))
+    small = LOGO.resize((110, 110))
+    img.paste(small, (68, 150), small)
+    d.text((180, 182), "vinka.ia", font=ImageFont.truetype(BOLD, 40), fill=NAVY)
+
+    def block(text, font, color, y, delay, center=False):
         a = ease((t - delay) / 0.5)
         off = int((1 - a) * 80)
         lines = wrap_px(d, text, font, W - 160)
         for i, ln in enumerate(lines):
-            d.text((80, y + off + i * int(font.size * 1.25)), ln, font=font,
-                   fill=color + (int(255 * a),))
+            x = (W - d.textlength(ln, font=font)) // 2 if center else 80
+            d.text((x, y + off + i * int(font.size * 1.25)), ln, font=font, fill=color + (int(255 * a),))
         return y + len(lines) * int(font.size * 1.25)
 
-    y = 620
+    if scene.get("logo") == "outro":
+        a = ease(t / 0.6)
+        paste_logo(img, 620, 700, a)
+        y = 1080
+        y = block(scene.get("title", ""), ImageFont.truetype(BOLD, 64), NAVY, y, 0.3, center=True) + 50
+        if scene.get("body"):
+            f = ImageFont.truetype(BOLD, 52)
+            a2 = ease((t - 0.8) / 0.5)
+            tw = d.textlength(scene["body"], font=f)
+            x0 = (W - tw - 80) // 2
+            d.rounded_rectangle([x0, y, x0 + tw + 80, y + 100], 50, fill=BLUE + (int(255 * a2),))
+            d.text((x0 + 40, y + 18), scene["body"], font=f, fill=WHITE + (int(255 * a2),))
+        return img
+
+    y = 560
     if scene.get("tag"):
         f = ImageFont.truetype(BOLD, 44)
         a = ease(t / 0.4)
         tw = d.textlength(scene["tag"], font=f)
-        d.rounded_rectangle([80, y, 80 + tw + 60, y + 80], 40, fill=ACCENT[:3] + (int(255 * a),))
+        d.rounded_rectangle([80, y, 80 + tw + 60, y + 80], 40, fill=BLUE + (int(255 * a),))
         d.text((110, y + 10), scene["tag"], font=f, fill=WHITE + (int(255 * a),))
         y += 130
-    y = block(scene["title"], ImageFont.truetype(BOLD, 92), WHITE, y, 0.15, 18) + 40
+    y = block(scene["title"], ImageFont.truetype(BOLD, 88), NAVY, y, 0.15) + 40
     if scene.get("body"):
-        block(scene["body"], ImageFont.truetype(REG, 54), SOFT, y, 0.45, 32)
+        y = block(scene["body"], ImageFont.truetype(REG, 52), GRAY, y, 0.45) + 40
+    items = scene.get("items", [])
+    step = (scene.get("secs", 4) - 1.2) / max(1, len(items))  # um item por vez, no ritmo da fala
+    fi = ImageFont.truetype(BOLD, 50)
+    for i, it in enumerate(items):
+        a = ease((t - 0.5 - i * step) / 0.4)
+        if a <= 0:
+            break
+        off = int((1 - a) * 60)
+        d.ellipse([80 + off, y + 14, 112 + off, y + 46], fill=lerp(BLUE, CYAN, i / max(1, len(items) - 1)) + (int(255 * a),))
+        lines = wrap_px(d, it, fi, W - 240)
+        for j, ln in enumerate(lines):
+            d.text((140 + off, y + j * 64), ln, font=fi, fill=NAVY + (int(255 * a),))
+        y += len(lines) * 64 + 36
     return img
 
 
@@ -81,7 +131,7 @@ def render_scene(scene, n, total, out):
     tmp = out + ".tmp.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                          "-vf", f"fade=in:d=0.25,fade=out:st={secs - 0.3}:d=0.3",
+                          "-vf", f"fade=in:d=0.25:c=white,fade=out:st={secs - 0.3}:d=0.3:c=white",
                           "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p", tmp],
                          stdin=subprocess.PIPE)
     for i in range(frames):
