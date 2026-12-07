@@ -104,6 +104,11 @@ def blocos_legenda(cenas, marcas, max_palavras=5):
     return out
 
 
+IMPACTO = set()  # palavras destacadas na legenda (roteiro: "impacto" na 1ª cena)
+_norm = lambda w: w.strip(".,!?;:…\"'").lower()
+_mostra = lambda w: w.upper() if _norm(w) in IMPACTO else w
+
+
 def desenha_legenda(d, blocos, t):
     b = next((x for x in blocos if x["ini"] - 0.05 <= t < x["fim"] + 0.25), None)
     if not b:
@@ -111,23 +116,29 @@ def desenha_legenda(d, blocos, t):
     f = F[58]
     linhas, cur = [], []
     for w in b["palavras"]:
-        teste = " ".join(x[0] for x in cur + [w])
+        teste = " ".join(_mostra(x[0]) for x in cur + [w])
         if cur and d.textlength(teste, font=f) > W - 200:
             linhas.append(cur); cur = []
         cur.append(w)
     linhas.append(cur)
     y0 = 1430 - (len(linhas) - 1) * 40
     a = ease((t - b["ini"] + 0.05) / 0.15)
-    largura = max(d.textlength(" ".join(x[0] for x in ln), font=f) for ln in linhas)
+    largura = max(d.textlength(" ".join(_mostra(x[0]) for x in ln), font=f) for ln in linhas)
     d.rounded_rectangle([(W - largura) / 2 - 36, y0 - 22, (W + largura) / 2 + 36, y0 + len(linhas) * 80 + 6],
                         28, fill=NAVY + (int(235 * a),))
     for li, ln in enumerate(linhas):
-        x = (W - d.textlength(" ".join(w[0] for w in ln), font=f)) / 2
+        x = (W - d.textlength(" ".join(_mostra(w[0]) for w in ln), font=f)) / 2
         for w, wi, wf in ln:
             ativa = wi <= t < wf
-            cor = CYAN if ativa else (WHITE if t >= wi else (150, 165, 200))
-            d.text((x, y0 + li * 80), w, font=f, fill=cor + (int(255 * a),))
-            x += d.textlength(w + " ", font=f)
+            txt = _mostra(w)
+            if txt != w and t >= wi:  # palavra de impacto: fundo azul elétrico
+                d.rounded_rectangle([x - 8, y0 + li * 80 - 4, x + d.textlength(txt, font=f) + 8, y0 + li * 80 + 70], 14,
+                                    fill=BLUE + (int(255 * a),))
+                cor = WHITE
+            else:
+                cor = CYAN if ativa else (WHITE if t >= wi else (150, 165, 200))
+            d.text((x, y0 + li * 80), txt, font=f, fill=cor + (int(255 * a),))
+            x += d.textlength(txt + " ", font=f)
 
 
 # ---------- visuais ----------
@@ -540,6 +551,10 @@ VISUAIS = {"chat": v_chat, "logo": v_logo, "cards": v_cards, "rotina": v_rotina,
            "erro": v_erro, "problemas": v_problemas, "demo": v_demo, "grafico": v_grafico, "enquete": v_enquete}
 
 
+import publicitario  # cenas do vídeo publicitário (tema escuro)
+VISUAIS.update(publicitario.VISUAIS)
+
+
 # ---------- montagem ----------
 def main(roteiro, saida, wav_externo=None):
     cenas = json.load(open(roteiro, encoding="utf-8"))
@@ -551,12 +566,23 @@ def main(roteiro, saida, wav_externo=None):
     fim = inicio[1:] + [total]
     falas_ini = {(c, f): i for c, f, i, _ in marcas}
     blocos = blocos_legenda(cenas, marcas)
+    IMPACTO.update(_norm(w) for w in cenas[0].get("impacto", []))
+    for c, f, i, e in marcas:
+        cenas[c].setdefault("_dur", {})[f] = e - i
 
     trabalho = os.path.splitext(saida)[0] + "_tmp"
     os.makedirs(trabalho, exist_ok=True)
     wav = os.path.join(trabalho, "mix.wav")
     voz = voz / max(1e-6, np.abs(voz).max()) * 0.95
-    sf.write(wav, np.clip(voz + 0.16 * audio.trilha(total)[:len(voz)], -1, 1), audio.SR)
+    trilha = audio.trilha_tech if cenas[0].get("trilha") == "tech" else audio.trilha
+    mix = voz + 0.16 * trilha(total)[:len(voz)]
+    for c, cena in enumerate(cenas):  # efeitos sonoros discretos
+        for k, (tipo, fala, off) in enumerate(publicitario.SFX.get(cena["visual"], []) + [tuple(x) for x in cena.get("sfx", [])]):
+            t0 = (inicio[c] if fala < 0 else falas_ini[(c, fala)]) + off
+            s0 = max(0, int(t0 * audio.SR))
+            fx = 0.5 * audio.efeito(tipo, seed=c * 100 + k)[:max(0, len(mix) - s0)]
+            mix[s0:s0 + len(fx)] += fx
+    sf.write(wav, np.clip(mix, -1, 1), audio.SR)
 
     video = os.path.join(trabalho, "video.mp4")
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
@@ -572,12 +598,12 @@ def main(roteiro, saida, wav_externo=None):
             if i < len(cena.get("revela", range(9))) else 0.0
         img = BASE.copy().convert("RGBA")
         d = ImageDraw.Draw(img, "RGBA")
-        # barra de progresso e marca
+        # barra de progresso e marca (as cenas ad_ pintam a tela inteira por cima)
         x2 = 80 + int((W - 160) * t / total)
         d.rounded_rectangle([80, 120, W - 80, 130], 5, fill=NAVY + (25,))
         for x in range(80, x2, 2):
             d.line([(x, 120), (x + 1, 130)], fill=lerp(BLUE, CYAN, (x - 80) / (W - 160)))
-        if cena["visual"] not in ("logo", "cta", "enquete"):
+        if cena["visual"] not in ("logo", "cta", "enquete") and not cena["visual"].startswith("ad_"):
             pequeno = LOGO.resize((100, 100))
             img.paste(pequeno, (70, 150), pequeno)
             d.text((175, 178), "vinka.ia", font=F[40], fill=NAVY)

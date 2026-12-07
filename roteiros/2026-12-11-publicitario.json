@@ -1,0 +1,80 @@
+[
+ {
+  "visual": "ad_gancho",
+  "pre": 0.1,
+  "falas": [
+   "Você pode estar perdendo clientes todos os dias...",
+   "e talvez nem perceba."
+  ],
+  "revela": [
+   0,
+   1
+  ],
+  "trilha": "tech",
+  "impacto": [
+   "perdendo",
+   "clientes",
+   "concorrente",
+   "automaticamente",
+   "tempo",
+   "vale",
+   "muito"
+  ]
+ },
+ {
+  "visual": "ad_problema",
+  "falas": [
+   "Enquanto você demora para responder uma mensagem,",
+   "seu cliente pode estar comprando do concorrente.",
+   "Você atende presencialmente, responde WhatsApp,",
+   "organiza pedidos, agenda horários...",
+   "e tenta dar conta de tudo."
+  ],
+  "revela": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "visual": "ad_transforma",
+  "falas": [
+   "Mas e se o seu negócio pudesse fazer parte disso automaticamente?",
+   "Imagine responder clientes, organizar contatos,",
+   "agendar serviços e automatizar tarefas...",
+   "mesmo quando você não está disponível."
+  ],
+  "revela": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "visual": "ad_solucao",
+  "falas": [
+   "Isso não é coisa de empresa gigante.",
+   "É tecnologia trabalhando a favor do seu negócio."
+  ],
+  "revela": [
+   0,
+   1
+  ]
+ },
+ {
+  "visual": "ad_final",
+  "falas": [
+   "A Vinka conecta. Automatiza. E ajuda você a crescer.",
+   "Seu tempo vale muito. Seu negócio também.",
+   "Siga a Vinka e descubra o que a automação pode fazer por você."
+  ],
+  "revela": [
+   0,
+   1,
+   2
+  ]
+ }
+]
