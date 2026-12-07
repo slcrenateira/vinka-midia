@@ -48,9 +48,13 @@ def piper(voz):
     return _p[voz]
 
 
-def narrar(texto, voz="faber-medium", velocidade=1.0):
-    if voz.startswith(("pm_", "pf_")):  # vozes antigas do Kokoro
-        a, sr = kokoro().create(texto, voice=voz, speed=velocidade, lang="pt-br")
+MISTURAS = {"dora-bella": {"pf_dora": 0.6, "af_bella": 0.4}}  # voz feminina escolhida para a vinka
+
+
+def narrar(texto, voz="dora-bella", velocidade=0.95):
+    if voz in MISTURAS or voz.startswith(("pm_", "pf_")):  # Kokoro (voz pura ou mistura de estilos)
+        estilo = sum(p * kokoro().get_voice_style(v) for v, p in MISTURAS[voz].items()) if voz in MISTURAS else voz
+        a, sr = kokoro().create(texto, voice=estilo, speed=velocidade, lang="pt-br")
         assert sr == SR
         return a.astype(np.float32)
     import scipy.signal as ss

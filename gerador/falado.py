@@ -25,7 +25,7 @@ def tempos_voz_local(cenas):
     pedacos.append(np.zeros(int(t * audio.SR), np.float32))
     for c, cena in enumerate(cenas):
         for f, txt in enumerate(cena["falas"]):
-            a = audio.narrar(txt, velocidade=1.0)
+            a = audio.narrar(txt)
             marcas.append((c, f, t, t + len(a) / audio.SR))
             gap = GAP_FRASE if f < len(cena["falas"]) - 1 else GAP_CENA
             pedacos += [a, np.zeros(int(gap * audio.SR), np.float32)]
