@@ -83,3 +83,15 @@ def mixar(falas, duracoes, saida_wav, vol_trilha=0.16):
     voz = voz / max(1e-6, np.abs(voz).max()) * 0.95
     mix = voz + vol_trilha * trilha(sum(duracoes))[:total]
     sf.write(saida_wav, np.clip(mix, -1, 1), SR)
+
+
+def grave(a, pitch=0.93):
+    """Voz um pouco mais grave sem mudar a duração (rubberband, formantes preservados)."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        i, o = os.path.join(d, "i.wav"), os.path.join(d, "o.wav")
+        sf.write(i, a, SR)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", i, "-af",
+                        f"rubberband=pitch={pitch}:formant=preserved", "-ar", str(SR), o], check=True)
+        b, _ = sf.read(o, dtype="float32")
+    return b[:len(a)] if len(b) >= len(a) else np.pad(b, (0, len(a) - len(b)))
