@@ -1,38 +1,128 @@
 [
-  {"visual": "chat",
-   "falas": ["Quanto tempo o seu negócio perde respondendo a mesma pergunta no WhatsApp,",
-             "atualizando planilha na mão,",
-             "ou lembrando cliente de horário?"],
-   "revela": [0, 1, 2]},
-  {"visual": "logo", "titulo": "Prazer, somos a vinka.",
-   "falas": ["Prazer, somos a vinka.",
-             "A gente ajuda pequenos negócios a organizar e automatizar a rotina,",
-             "para sobrar tempo para o que importa."],
-   "revela": [0]},
-  {"visual": "cards", "titulo": "Experiência real por trás",
-   "itens": [["maleta", "Gestão e administração"], ["olho", "Especialista em óticas, mais de 6 anos"], ["engrenagem", "Automações bancárias e jurídicas"]],
-   "falas": ["A vinka nasceu da experiência prática em gestão e administração.",
-             "Nosso fundador é especialista em óticas, com mais de seis anos no setor,",
-             "e já criou automações para rotinas bancárias e jurídicas."],
-   "revela": [0, 1, 2]},
-  {"visual": "cards", "titulo": "O que a gente faz",
-   "itens": [["chat", "Atendimento e agendamento no WhatsApp com IA"], ["planilha", "Planilhas e relatórios automáticos"], ["sino", "Lembretes e confirmações"], ["conexao", "Integração entre sistemas"]],
-   "falas": ["O que a gente faz: atendimento e agendamento no WhatsApp com inteligência artificial.",
-             "Planilhas e relatórios automáticos.",
-             "Lembretes e confirmações.",
-             "E integração entre os sistemas que você já usa."],
-   "revela": [0, 1, 2, 3]},
-  {"visual": "rotina",
-   "falas": ["Primeiro a gente entende a sua rotina.",
-             "Depois, a tecnologia, só onde ela ajuda de verdade."],
-   "revela": [0, 1]},
-  {"visual": "mapa",
-   "falas": ["Atendimento online para todo o Brasil,", "e presencial em São Paulo."],
-   "revela": [0, 1]},
-  {"visual": "cta",
-   "falas": ["Nossa missão é simplificar a rotina de pequenos negócios com automações práticas.",
-             "Quer isso no seu negócio?",
-             "Comente automação aqui embaixo.",
-             "Conecte. Automatize. Cresça."],
-   "revela": [0, 2, 2, 3]}
+ {
+  "visual": "chat",
+  "falas": [
+   "Quanto tempo o seu negócio perde respondendo a mesma pergunta no WhatsApp,",
+   "atualizando planilha na mão,",
+   "ou lembrando cliente de horário?"
+  ],
+  "revela": [
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "visual": "logo",
+  "titulo": "Prazer, somos a vinka.",
+  "falas": [
+   "Prazer, somos a vinka.",
+   "A gente ajuda pequenos negócios a organizar e automatizar a rotina,",
+   "para sobrar tempo para o que importa."
+  ],
+  "revela": [
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "visual": "cards",
+  "titulo": "Experiência real por trás",
+  "itens": [
+   [
+    "maleta",
+    "Gestão e administração"
+   ],
+   [
+    "olho",
+    "Especialista em óticas, mais de 6 anos"
+   ],
+   [
+    "engrenagem",
+    "Automações bancárias e jurídicas"
+   ]
+  ],
+  "falas": [
+   "A vinka nasceu da experiência prática em gestão e administração.",
+   "Nosso fundador é especialista em óticas, com mais de seis anos no setor,",
+   "e já criou automações para rotinas bancárias e jurídicas."
+  ],
+  "revela": [
+   0,
+   1,
+   2
+  ]
+ },
+ {
+  "visual": "cards",
+  "titulo": "O que a gente faz",
+  "itens": [
+   [
+    "chat",
+    "Atendimento e agendamento no WhatsApp com IA"
+   ],
+   [
+    "planilha",
+    "Planilhas e relatórios automáticos"
+   ],
+   [
+    "sino",
+    "Lembretes e confirmações"
+   ],
+   [
+    "conexao",
+    "Integração entre sistemas"
+   ]
+  ],
+  "falas": [
+   "O que a gente faz: atendimento e agendamento no WhatsApp com inteligência artificial.",
+   "Planilhas e relatórios automáticos.",
+   "Lembretes e confirmações.",
+   "E integração entre os sistemas que você já usa."
+  ],
+  "revela": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "visual": "rotina",
+  "falas": [
+   "Primeiro a gente entende a sua rotina.",
+   "Depois, a tecnologia, só onde ela ajuda de verdade."
+  ],
+  "revela": [
+   0,
+   1
+  ]
+ },
+ {
+  "visual": "mapa",
+  "falas": [
+   "Atendimento online para todo o Brasil,",
+   "e presencial em São Paulo."
+  ],
+  "revela": [
+   0,
+   1
+  ]
+ },
+ {
+  "visual": "cta",
+  "falas": [
+   "Nossa missão é simplificar a rotina de pequenos negócios com automações práticas.",
+   "Quer isso no seu negócio?",
+   "Comente automação aqui embaixo.",
+   "Conecte. Automatize. Cresça."
+  ],
+  "revela": [
+   0,
+   2,
+   2,
+   3
+  ]
+ }
 ]

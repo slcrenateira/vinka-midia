@@ -149,6 +149,10 @@ def icone(d, tipo, cx, cy, r, a):
             d.line([cx, cy, cx + math.cos(ang) * s, cy + math.sin(ang) * s], fill=w, width=12)
         d.ellipse([cx - s * 0.65, cy - s * 0.65, cx + s * 0.65, cy + s * 0.65], fill=w)
         d.ellipse([cx - s * 0.25, cy - s * 0.25, cx + s * 0.25, cy + s * 0.25], fill=c)
+    elif tipo == "relogio":
+        d.ellipse([cx - s, cy - s, cx + s, cy + s], outline=w, width=7)
+        d.line([cx, cy, cx, cy - s * 0.7], fill=w, width=7)
+        d.line([cx, cy, cx + s * 0.5, cy + s * 0.2], fill=w, width=7)
     elif tipo == "pino":
         d.ellipse([cx - s * 0.7, cy - s, cx + s * 0.7, cy + s * 0.4], fill=w)
         d.polygon([(cx - s * 0.6, cy - s * 0.1), (cx + s * 0.6, cy - s * 0.1), (cx, cy + s)], fill=w)
@@ -184,12 +188,25 @@ def v_chat(img, d, cena, t, tc, revela):
 
 def v_logo(img, d, cena, t, tc, revela):
     a = ease(tc / 0.8)
-    s = int(520 + 120 * a)
+    sobe = ease(revela(1) / 0.6)  # logo sobe e abre espaço quando a fala explica o que a vinka faz
+    s = int((520 + 120 * a) * (1 - 0.35 * sobe))
     lg = LOGO.resize((s, s))
     lg.putalpha(lg.getchannel("A").point(lambda v: int(v * a)))
-    img.paste(lg, ((W - s) // 2, 640 - s // 2), lg)
+    cy = int(640 - 250 * sobe)
+    img.paste(lg, ((W - s) // 2, cy - s // 2), lg)
     if cena.get("titulo"):
-        centro(d, cena["titulo"], F[76], 1060, NAVY, ease(revela(0) / 0.6))
+        centro(d, cena["titulo"], F[76], int(1060 - 420 * sobe), NAVY, ease(revela(0) / 0.6))
+    for i, (ic, txt) in enumerate([("planilha", "Organizar"), ("engrenagem", "Automatizar")]):
+        b = ease((revela(1) - 0.9 * i - 0.3) / 0.45)
+        if b > 0:
+            x = 90 + i * 470 + int((1 - b) * 80)
+            d.rounded_rectangle([x, 800, x + 430, 920], 60, fill=WHITE + (int(255 * b),), outline=BLUE + (int(255 * b),), width=5)
+            icone(d, ic, x + 62, 860, 42, b)
+            d.text((x + 120, 832), txt, font=F[46], fill=NAVY + (int(255 * b),))
+    c = ease(revela(2) / 0.5)
+    if c > 0:
+        icone(d, "relogio", W // 2, 1060, 75 + int(8 * math.sin(t * 6)), c)
+        centro(d, "Mais tempo para o que importa", F[52], 1160, NAVY, c)
 
 
 def v_cards(img, d, cena, t, tc, revela):
@@ -237,6 +254,13 @@ def v_cta(img, d, cena, t, tc, revela):
     s = 380
     lg = LOGO.resize((s, s))
     img.paste(lg, ((W - s) // 2, 230), lg)
+    m = ease(revela(0) / 0.5) * (1 - ease(revela(1) / 0.35))  # missão some quando a caixa de comentário entra
+    if m > 0:
+        centro(d, "NOSSA MISSÃO", F[40], 680, BLUE, m)
+        frase = "Simplificar a rotina de pequenos negócios com automações práticas."
+        palavras = frase.split()
+        n = min(len(palavras), int(revela(0) / 0.32) + 1)  # palavras surgem no ritmo da fala
+        centro(d, " ".join(palavras[:n]), F[64], 750, NAVY, m)
     a = ease(revela(1) / 0.4)
     if a > 0:  # caixa de comentário digitando a palavra-chave
         y = 700
