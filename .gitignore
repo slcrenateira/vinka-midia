@@ -1,3 +1,4 @@
 gerador/modelo/
 *_cenas/
+*_tmp/
 __pycache__/
