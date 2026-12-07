@@ -52,11 +52,32 @@ def tempos_por_pausas(wav, cenas):
             seg.append([ini, i]); ini = None
     if ini is not None:
         seg.append([ini, len(fala)])
-    n = sum(len(c["falas"]) for c in cenas)
-    while len(seg) > n:  # junta pelos menores silêncios até sobrar uma frase por trecho
-        k = min(range(len(seg) - 1), key=lambda j: seg[j + 1][0] - seg[j][1])
-        seg[k][1] = seg[k + 1][1]; del seg[k + 1]
-    assert len(seg) == n, f"achei {len(seg)} frases no áudio, o roteiro tem {n}: grave com pausas entre as frases"
+    frases = [f for c in cenas for f in c["falas"]]
+    n = len(frases)
+    assert len(seg) >= n, f"achei {len(seg)} trechos de fala no áudio, o roteiro tem {n} frases"
+    # narração corrida (pausas curtas e irregulares): escolhe os n-1 cortes entre trechos de fala
+    # que deixam cada frase com a duração mais próxima da esperada (texto + pontuação), preferindo
+    # pausas mais longas — programação dinâmica sobre as pausas
+    w = np.array([len(f) + 10 * sum(f.count(p) for p in ".,?:") for f in frases], float)
+    T0, T1 = seg[0][0] * 0.02, seg[-1][1] * 0.02
+    e = w / w.sum() * (T1 - T0 - 0.2 * (n - 1))
+    G = [(seg[j][1] * 0.02, seg[j + 1][0] * 0.02) for j in range(len(seg) - 1)]
+    m = len(G)
+    custo = lambda k, s0, s1: (s1 - s0 - e[k]) ** 2 / e[k]
+    bonus = lambda j: 4 * (G[j][1] - G[j][0])
+    best = np.full((n, m), np.inf); prev = np.zeros((n, m), int)
+    for j in range(m):
+        best[0][j] = custo(0, T0, G[j][0]) - bonus(j)
+    for k in range(1, n - 1):
+        for j in range(k, m):
+            v = [best[k - 1][i] + custo(k, G[i][1], G[j][0]) for i in range(j)]
+            i = int(np.argmin(v)); best[k][j] = v[i] - bonus(j); prev[k][j] = i
+    j = int(np.argmin([best[n - 2][j] + custo(n - 1, G[j][1], T1) for j in range(m)]))
+    idx = [j]
+    for k in range(n - 2, 0, -1):
+        j = prev[k][j]; idx.append(j)
+    b = [T0] + [x for j in idx[::-1] for x in G[j]] + [T1]
+    seg = [[b[2 * k] / 0.02, b[2 * k + 1] / 0.02] for k in range(n)]
     marcas, k = [], 0
     for c, cena in enumerate(cenas):
         for f in range(len(cena["falas"])):
