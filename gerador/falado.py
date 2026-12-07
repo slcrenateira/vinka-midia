@@ -169,12 +169,12 @@ def v_chat(img, d, cena, t, tc, revela):
     d.rounded_rectangle([x0, y0, x1, y1], 60, fill=WHITE, outline=NAVY, width=10)
     d.rounded_rectangle([x0 + 10, y0 + 10, x1 - 10, y0 + 110], 50, fill=NAVY)
     d.text((x0 + 60, y0 + 38), "Clientes", font=F[46], fill=WHITE)
-    n = min(len(PERGUNTAS), int(tc / 0.55) + 1)
+    n = int(tc / 0.55) + 1  # mensagens chegam sem parar durante toda a cena
     badge = min(99, n * 7)
     d.ellipse([x1 - 120, y0 + 25, x1 - 40, y0 + 95], fill=(235, 60, 60))
     tx = f"{badge}" if badge < 99 else "99+"
     d.text((x1 - 80 - d.textlength(tx, font=F[40]) / 2, y0 + 34), tx, font=F[40], fill=WHITE)
-    vis = PERGUNTAS[max(0, n - 6):n]
+    vis = [PERGUNTAS[k % len(PERGUNTAS)] for k in range(max(0, n - 6), n)]
     for i, q in enumerate(vis):
         a = ease((tc - (max(0, n - 6) + i) * 0.55) / 0.3)
         y = y0 + 150 + i * 135 + int((1 - a) * 40)
@@ -256,8 +256,8 @@ def v_cta(img, d, cena, t, tc, revela):
     img.paste(lg, ((W - s) // 2, 230), lg)
     m = ease(revela(0) / 0.5) * (1 - ease(revela(1) / 0.35))  # missão some quando a caixa de comentário entra
     if m > 0:
-        centro(d, "NOSSA MISSÃO", F[40], 680, BLUE, m)
-        frase = "Simplificar a rotina de pequenos negócios com automações práticas."
+        centro(d, cena.get("rotulo", "NOSSA MISSÃO"), F[40], 680, BLUE, m)
+        frase = cena.get("destaque", "Simplificar a rotina de pequenos negócios com automações práticas.")
         palavras = frase.split()
         n = min(len(palavras), int(revela(0) / 0.32) + 1)  # palavras surgem no ritmo da fala
         centro(d, " ".join(palavras[:n]), F[64], 750, NAVY, m)
