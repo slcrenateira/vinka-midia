@@ -1,4 +1,4 @@
-"""Narração (Kokoro, pt-BR) e trilha de fundo gerada por código (sem direitos autorais)."""
+"""Narração (Piper faber, pt-BR nativo; Kokoro opcional) e trilha de fundo gerada por código (sem direitos autorais)."""
 import os, subprocess
 import numpy as np
 import soundfile as sf
@@ -27,10 +27,36 @@ def kokoro():
     return _k
 
 
-def narrar(texto, voz="pm_alex", velocidade=1.08):
-    a, sr = kokoro().create(texto, voice=voz, speed=velocidade, lang="pt-br")
-    assert sr == SR
-    return a.astype(np.float32)
+PIPER_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pt_BR-{voz}.tar.bz2"
+_p = {}
+
+
+def piper(voz):
+    """Voz nativa pt-BR (Piper via sherpa-onnx 1.12; a 2.x não traz o espeak e falha)."""
+    if voz not in _p:
+        import sherpa_onnx
+        d = os.path.join(MODELO, "vits-piper-pt_BR-" + voz)
+        if not os.path.isdir(d):
+            os.makedirs(MODELO, exist_ok=True)
+            tar = d + ".tar.bz2"
+            subprocess.run(["curl", "-sL", "--fail", "-o", tar, PIPER_URL.format(voz=voz)], check=True)
+            subprocess.run(["tar", "xjf", tar, "-C", MODELO], check=True)
+            os.remove(tar)
+        _p[voz] = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
+            vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=f"{d}/pt_BR-{voz}.onnx", tokens=f"{d}/tokens.txt",
+                                                       data_dir=f"{d}/espeak-ng-data"), num_threads=4)))
+    return _p[voz]
+
+
+def narrar(texto, voz="faber-medium", velocidade=1.0):
+    if voz.startswith(("pm_", "pf_")):  # vozes antigas do Kokoro
+        a, sr = kokoro().create(texto, voice=voz, speed=velocidade, lang="pt-br")
+        assert sr == SR
+        return a.astype(np.float32)
+    import scipy.signal as ss
+    g = piper(voz).generate(texto, sid=0, speed=velocidade)
+    assert g.sample_rate == 22050 and len(g.samples), "Piper não gerou áudio"
+    return ss.resample_poly(np.asarray(g.samples, np.float32), 160, 147).astype(np.float32)  # 22050 -> 24000
 
 
 def trilha(segundos, bpm=92, seed=0):

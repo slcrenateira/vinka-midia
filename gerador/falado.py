@@ -523,8 +523,6 @@ VISUAIS = {"chat": v_chat, "logo": v_logo, "cards": v_cards, "rotina": v_rotina,
 def main(roteiro, saida, wav_externo=None):
     cenas = json.load(open(roteiro, encoding="utf-8"))
     voz, marcas = tempos_por_pausas(wav_externo, cenas) if wav_externo else tempos_voz_local(cenas)
-    if not wav_externo:
-        voz = audio.grave(voz)
     total = len(voz) / audio.SR
     # cena c vai do início da sua 1ª fala (logo antes) até o início da próxima cena
     inicio = [min(m[2] for m in marcas if m[0] == c) - 0.25 for c in range(len(cenas))]
