@@ -61,6 +61,38 @@ def slide(s, n, total):
         y += 190
         texto(d, s.get("texto", ""), F[46], 0, y, GRAY, centro=True)
         return img
+    if s["tipo"] == "sinal":  # um sinal por slide, com caixinha para o leitor marcar
+        icone(d, s["icone"], 150, y + 70, 70, 1.0)
+        num = s["num"]
+        d.text((W - 80 - d.textlength(num, font=F[88]), y + 10), num, font=F[88], fill=(215, 226, 250))
+        y = texto(d, s["titulo"], F[64], 80, y + 175, NAVY) + 35
+        linhas = wrap_px(d, s["exemplo"], FR[46], W - 260)
+        h = 110 + len(linhas) * 58
+        d.rounded_rectangle([80, y, W - 80, y + h], 32, fill=(232, 240, 255))
+        d.text((120, y + 28), "Exemplo", font=F[40], fill=BLUE)
+        texto(d, s["exemplo"], FR[46], 120, y + 88, NAVY, larg=W - 260)
+        y = y + h + 40  # logo abaixo do exemplo, para nunca sobrepor
+        assert y + 190 < H - 20, "conteúdo do sinal não cabe no slide"
+        d.rounded_rectangle([80, y, W - 80, y + 130], 40, fill=WHITE, outline=NAVY, width=5)
+        d.rounded_rectangle([120, y + 33, 184, y + 97], 12, outline=BLUE, width=7)
+        d.text((215, y + 38), "Acontece no seu negócio?", font=F[46], fill=NAVY)
+        texto(d, "Se sim, conte +1 e arraste", FR[40], 0, y + 145, GRAY, centro=True)
+        return img
+    if s["tipo"] == "resultado":
+        y = texto(d, s["titulo"], F[64], 80, y, NAVY) + 50
+        for i, (faixa, txt) in enumerate(s["itens"]):
+            cor = lerp(CYAN, BLUE, i / max(1, len(s["itens"]) - 1))
+            linhas = wrap_px(d, txt, F[46], W - 420)
+            h = max(160, 60 + len(linhas) * 58)
+            d.rounded_rectangle([80, y, W - 80, y + h], 32, fill=WHITE, outline=cor, width=5)
+            d.rounded_rectangle([110, y + h / 2 - 50, 290, y + h / 2 + 50], 50, fill=cor)
+            d.text((200 - d.textlength(faixa, font=F[52]) / 2, y + h / 2 - 36), faixa, font=F[52], fill=WHITE)
+            ty = y + (h - len(linhas) * 58) / 2 - 4
+            for ln in linhas:
+                d.text((330, ty), ln, font=F[46], fill=NAVY)
+                ty += 58
+            y += h + 30
+        return img
     y = texto(d, s["titulo"], F[64], 80, y, NAVY) + 40
     if s.get("texto"):
         y = texto(d, s["texto"], FR[46], 80, y, GRAY) + 30
