@@ -1,0 +1,19 @@
+[
+  {"tipo": "capa", "tag": "Mito ou verdade?", "icone": "engrenagem",
+   "titulo": "4 mitos sobre automação no pequeno negócio",
+   "texto": "Se você já pensou algum desses, arraste. A verdade é mais simples."},
+  {"tipo": "mito", "tag": "Mito 1 de 4", "num": "01", "icone": "maleta",
+   "titulo": "\"Automação é coisa de empresa grande.\"",
+   "verdade": "Pequeno negócio também ganha, e muito. Dá para começar pelo que mais toma o seu tempo, como responder perguntas ou confirmar horários."},
+  {"tipo": "mito", "tag": "Mito 2 de 4", "num": "02", "icone": "chat",
+   "titulo": "\"Vai deixar meu atendimento frio.\"",
+   "verdade": "A automação cuida do repetitivo e passa para você as conversas que pedem um toque humano. Sobra mais tempo para dar atenção."},
+  {"tipo": "mito", "tag": "Mito 3 de 4", "num": "03", "icone": "engrenagem",
+   "titulo": "\"Preciso entender de tecnologia.\"",
+   "verdade": "Quem monta é quem entende. Você só precisa conhecer a sua rotina e dizer o que mais atrapalha o seu dia."},
+  {"tipo": "mito", "tag": "Mito 4 de 4", "num": "04", "icone": "conexao",
+   "titulo": "\"Vou ter que trocar todos os meus sistemas.\"",
+   "verdade": "Dá para conectar o que você já usa, como WhatsApp, planilha e agenda. A automação trabalha junto, não no lugar."},
+  {"tipo": "cta", "titulo": "Ainda tem dúvida? Comente AUTOMAÇÃO",
+   "texto": "E conta qual desses mitos você já ouviu por aí."}
+]

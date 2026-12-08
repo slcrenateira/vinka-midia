@@ -82,6 +82,22 @@ def slide(s, n, total):
         d.text((215, y + 38), "Acontece no seu negócio?", font=F[46], fill=TXT)
         texto(d, "Se sim, conte +1 e arraste", FR[40], 0, y + 145, SUB, centro=True)
         return img
+    if s["tipo"] == "mito":  # mito em destaque, derrubado pela verdade logo abaixo
+        icone(d, s["icone"], 150, y + 70, 70, 1.0)
+        d.text((W - 80 - d.textlength(s["num"], font=F[88]), y + 10), s["num"], font=F[88], fill=(40, 70, 140))
+        y = texto(d, s["titulo"], F[64], 80, y + 175, TXT) + 20
+        tw = d.textlength("MITO", font=F[40]) + 60
+        d.rounded_rectangle([80, y, 80 + tw, y + 66], 33, fill=(235, 70, 85))
+        d.text((110, y + 8), "MITO", font=F[40], fill=WHITE)
+        y += 100
+        linhas = wrap_px(d, s["verdade"], FR[46], W - 260)
+        h = 110 + len(linhas) * 58
+        d.rounded_rectangle([80, y, W - 80, y + h], 32, fill=CAIXA, outline=CYAN, width=4)
+        d.text((120, y + 28), "Verdade", font=F[40], fill=CYAN)
+        texto(d, s["verdade"], FR[46], 120, y + 88, TXT, larg=W - 260)
+        assert y + h + 80 < H - 20, "conteúdo do mito não cabe no slide"
+        texto(d, "Arraste para o próximo", FR[40], 0, y + h + 30, SUB, centro=True)
+        return img
     if s["tipo"] == "resultado":
         y = texto(d, s["titulo"], F[64], 80, y, TXT) + 50
         for i, (faixa, txt) in enumerate(s["itens"]):
