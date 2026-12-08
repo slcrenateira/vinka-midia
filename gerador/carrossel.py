@@ -4,23 +4,25 @@ roteiro.json: [{"tipo": "capa|lista|passos|cta", "tag", "titulo", "texto", "iten
 """
 import json, os, sys
 from PIL import Image, ImageDraw
-from reel import NAVY, BLUE, CYAN, GRAY, WHITE, LOGO, lerp, wrap_px
+from reel import NAVY, BLUE, CYAN, WHITE, lerp, wrap_px
+from publicitario import ESCURO, SIMBOLO, MARCA_BRANCA
+
+# tema escuro da vinka: azul-marinho profundo, cartões em azul e destaques em ciano
+TXT, SUB, CARD_BG, CAIXA = WHITE, (175, 190, 225), (14, 30, 76), (22, 44, 104)
 from falado import F, FR, icone
 
 W, H = 1080, 1350
 
 
 def base(n, total):
-    img = Image.new("RGB", (W, H), WHITE)
+    img = ESCURO.convert("RGB").crop((0, 285, W, 285 + H))
     d = ImageDraw.Draw(img, "RGBA")
-    for y in range(H):
-        d.line([(0, y), (W, y)], fill=lerp(WHITE, (232, 240, 255), y / H))
     for x in range(W):
         d.line([(x, H - 14), (x, H)], fill=lerp(BLUE, CYAN, x / W))
-    lg = LOGO.resize((90, 90))
+    lg = SIMBOLO.resize((100, int(100 * SIMBOLO.height / SIMBOLO.width)))
     img.paste(lg, (70, 60), lg)
-    d.text((170, 83), "vinka.ia", font=F[40], fill=NAVY)
-    d.text((W - 70 - d.textlength(f"{n}/{total}", font=F[34]), 88), f"{n}/{total}", font=F[34], fill=GRAY)
+    d.text((185, 80), "vinka.ia", font=F[40], fill=TXT)
+    d.text((W - 70 - d.textlength(f"{n}/{total}", font=F[34]), 88), f"{n}/{total}", font=F[34], fill=SUB)
     return img, d
 
 
@@ -41,67 +43,69 @@ def slide(s, n, total):
         d.text((110, y + 10), s["tag"], font=F[40], fill=WHITE)
         y += 120
     if s["tipo"] == "capa":
-        y = texto(d, s["titulo"], F[88], 80, 330, NAVY) + 30
+        y = texto(d, s["titulo"], F[88], 80, 330, TXT) + 30
         if s.get("texto"):
-            y = texto(d, s["texto"], FR[46], 80, y, GRAY) + 40
+            y = texto(d, s["texto"], FR[46], 80, y, SUB) + 40
         icone(d, s.get("icone", "chat"), 220, H - 220, 115, 1.0)
-        d.rounded_rectangle([W - 420, H - 200, W - 80, H - 110], 45, fill=NAVY)
+        d.rounded_rectangle([W - 420, H - 200, W - 80, H - 110], 45, fill=BLUE)
         d.text((W - 380, H - 182), "Arraste", font=F[46], fill=WHITE)
         d.polygon([(W - 175, H - 172), (W - 130, H - 155), (W - 175, H - 138)], fill=CYAN)  # seta (fonte não tem →)
         return img
     if s["tipo"] == "cta":
-        lg = LOGO.resize((360, 360))
-        img.paste(lg, ((W - 360) // 2, 170), lg)
-        y = texto(d, s["titulo"], F[64], 0, 580, NAVY, centro=True) + 40
+        lg = SIMBOLO.resize((320, int(320 * SIMBOLO.height / SIMBOLO.width)))
+        img.paste(lg, ((W - lg.width) // 2, 180), lg)
+        mb = MARCA_BRANCA.resize((420, int(420 * MARCA_BRANCA.height / MARCA_BRANCA.width)))
+        img.paste(mb, ((W - mb.width) // 2, 470), mb)
+        y = texto(d, s["titulo"], F[64], 0, 580, TXT, centro=True) + 40
         d.rounded_rectangle([110, y, W - 110, y + 140], 70, fill=WHITE, outline=NAVY, width=5)
         d.text((170, y + 38), "AUTOMAÇÃO", font=F[58], fill=NAVY)
         bw = d.textlength("Enviar", font=F[40]) + 70
         d.rounded_rectangle([W - 130 - bw, y + 22, W - 130, y + 118], 48, fill=BLUE)
         d.text((W - 130 - bw + 35, y + 45), "Enviar", font=F[40], fill=WHITE)
         y += 190
-        texto(d, s.get("texto", ""), F[46], 0, y, GRAY, centro=True)
+        texto(d, s.get("texto", ""), F[46], 0, y, SUB, centro=True)
         return img
     if s["tipo"] == "sinal":  # um sinal por slide, com caixinha para o leitor marcar
         icone(d, s["icone"], 150, y + 70, 70, 1.0)
         num = s["num"]
-        d.text((W - 80 - d.textlength(num, font=F[88]), y + 10), num, font=F[88], fill=(215, 226, 250))
-        y = texto(d, s["titulo"], F[64], 80, y + 175, NAVY) + 35
+        d.text((W - 80 - d.textlength(num, font=F[88]), y + 10), num, font=F[88], fill=(40, 70, 140))
+        y = texto(d, s["titulo"], F[64], 80, y + 175, TXT) + 35
         linhas = wrap_px(d, s["exemplo"], FR[46], W - 260)
         h = 110 + len(linhas) * 58
-        d.rounded_rectangle([80, y, W - 80, y + h], 32, fill=(232, 240, 255))
+        d.rounded_rectangle([80, y, W - 80, y + h], 32, fill=CAIXA)
         d.text((120, y + 28), "Exemplo", font=F[40], fill=BLUE)
-        texto(d, s["exemplo"], FR[46], 120, y + 88, NAVY, larg=W - 260)
+        texto(d, s["exemplo"], FR[46], 120, y + 88, TXT, larg=W - 260)
         y = y + h + 40  # logo abaixo do exemplo, para nunca sobrepor
         assert y + 190 < H - 20, "conteúdo do sinal não cabe no slide"
-        d.rounded_rectangle([80, y, W - 80, y + 130], 40, fill=WHITE, outline=NAVY, width=5)
+        d.rounded_rectangle([80, y, W - 80, y + 130], 40, fill=CARD_BG, outline=CYAN, width=5)
         d.rounded_rectangle([120, y + 33, 184, y + 97], 12, outline=BLUE, width=7)
-        d.text((215, y + 38), "Acontece no seu negócio?", font=F[46], fill=NAVY)
-        texto(d, "Se sim, conte +1 e arraste", FR[40], 0, y + 145, GRAY, centro=True)
+        d.text((215, y + 38), "Acontece no seu negócio?", font=F[46], fill=TXT)
+        texto(d, "Se sim, conte +1 e arraste", FR[40], 0, y + 145, SUB, centro=True)
         return img
     if s["tipo"] == "resultado":
-        y = texto(d, s["titulo"], F[64], 80, y, NAVY) + 50
+        y = texto(d, s["titulo"], F[64], 80, y, TXT) + 50
         for i, (faixa, txt) in enumerate(s["itens"]):
             cor = lerp(CYAN, BLUE, i / max(1, len(s["itens"]) - 1))
             linhas = wrap_px(d, txt, F[46], W - 420)
             h = max(160, 60 + len(linhas) * 58)
-            d.rounded_rectangle([80, y, W - 80, y + h], 32, fill=WHITE, outline=cor, width=5)
+            d.rounded_rectangle([80, y, W - 80, y + h], 32, fill=CARD_BG, outline=cor, width=5)
             d.rounded_rectangle([110, y + h / 2 - 50, 290, y + h / 2 + 50], 50, fill=cor)
             d.text((200 - d.textlength(faixa, font=F[52]) / 2, y + h / 2 - 36), faixa, font=F[52], fill=WHITE)
             ty = y + (h - len(linhas) * 58) / 2 - 4
             for ln in linhas:
-                d.text((330, ty), ln, font=F[46], fill=NAVY)
+                d.text((330, ty), ln, font=F[46], fill=TXT)
                 ty += 58
             y += h + 30
         return img
-    y = texto(d, s["titulo"], F[64], 80, y, NAVY) + 40
+    y = texto(d, s["titulo"], F[64], 80, y, TXT) + 40
     if s.get("texto"):
-        y = texto(d, s["texto"], FR[46], 80, y, GRAY) + 30
+        y = texto(d, s["texto"], FR[46], 80, y, SUB) + 30
     itens = s.get("itens", [])
     for i, (ic, txt) in enumerate(itens):
         linhas = wrap_px(d, txt, F[46], W - 360)
         h = max(130, 50 + len(linhas) * 58)
         cor = lerp(BLUE, CYAN, i / max(1, len(itens) - 1))
-        d.rounded_rectangle([80, y, W - 80, y + h], 32, fill=WHITE, outline=cor, width=5)
+        d.rounded_rectangle([80, y, W - 80, y + h], 32, fill=CARD_BG, outline=cor, width=5)
         if s["tipo"] == "passos":
             d.ellipse([110, y + h / 2 - 45, 200, y + h / 2 + 45], fill=cor)
             num = str(i + 1)
@@ -110,11 +114,11 @@ def slide(s, n, total):
             icone(d, ic, 155, int(y + h / 2), 45, 1.0)
         ty = y + (h - len(linhas) * 58) / 2 - 4
         for ln in linhas:
-            d.text((240, ty), ln, font=F[46], fill=NAVY)
+            d.text((240, ty), ln, font=F[46], fill=TXT)
             ty += 58
         y += h + 26
     if s.get("rodape"):
-        texto(d, s["rodape"], FR[40], 80, y + 6, GRAY)
+        texto(d, s["rodape"], FR[40], 80, y + 6, SUB)
     return img
 
 
