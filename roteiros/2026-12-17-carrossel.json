@@ -1,0 +1,20 @@
+[
+  {"tipo": "capa", "tag": "Agenda", "icone": "sino",
+   "titulo": "O cliente que agenda e some",
+   "texto": "Horário vazio, cadeira parada e tempo que não volta. Dá para diminuir isso sem brigar com ninguém."},
+  {"tipo": "lista", "tag": "Por que ele some",
+   "titulo": "Na maioria das vezes, ele só esqueceu",
+   "itens": [["olho", "O esquecimento responde por cerca de 40% das faltas"], ["chat", "Cancelar dá trabalho, então ele simplesmente não aparece"], ["maleta", "Marcou com muita antecedência e a rotina atropelou"]],
+   "rodape": "Fonte: SimplyBook.me."},
+  {"tipo": "passos", "tag": "O que fazer",
+   "titulo": "3 passos para reduzir as faltas",
+   "itens": [["", "Mande um lembrete na véspera, com horário e endereço"], ["", "Peça para o cliente confirmar respondendo SIM"], ["", "Deixe fácil remarcar, com uma resposta pronta"]]},
+  {"tipo": "lista", "tag": "Para clientes novos",
+   "titulo": "Um sinal ajuda a criar compromisso",
+   "itens": [["planilha", "Peça um sinal por Pix na hora de agendar"], ["chat", "Deixe a regra de cancelamento clara desde o começo"]]},
+  {"tipo": "lista", "tag": "No automático",
+   "titulo": "O lembrete pode sair sozinho",
+   "itens": [["sino", "Lembrete automático na véspera e no dia"], ["conexao", "A confirmação volta direto para a sua agenda"], ["engrenagem", "Horário vago? A lista de espera é avisada"]]},
+  {"tipo": "cta", "titulo": "Quer parar de perder horário? Comente AUTOMAÇÃO",
+   "texto": "Eu te mando o guia grátis da sua primeira automação no WhatsApp."}
+]
