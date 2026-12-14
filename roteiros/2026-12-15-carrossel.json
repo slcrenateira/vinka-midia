@@ -1,0 +1,23 @@
+[
+  {"tipo": "capa", "tag": "Natal no WhatsApp", "icone": "sino",
+   "titulo": "5 ajustes no seu WhatsApp antes do dia 20",
+   "texto": "Dezembro é quando mais cliente chama. Deixe tudo pronto em uma tarde, sem pagar nada."},
+  {"tipo": "lista", "tag": "Ajuste 1",
+   "titulo": "Horário de festas na mensagem de ausência",
+   "itens": [["sino", "Avise os dias fechados, como 24, 25, 31 e 1º"], ["chat", "Diga quando você volta a responder"], ["engrenagem", "Ferramentas comerciais > Mensagem de ausência > Horário personalizado"]]},
+  {"tipo": "lista", "tag": "Ajuste 2",
+   "titulo": "Respostas rápidas para as perguntas de dezembro",
+   "itens": [["chat", "/natal: Pedidos de Natal até o dia [23]"], ["chat", "/horario: Horário especial de fim de ano: [...]"], ["chat", "/pix: Nossa chave Pix é [...]"]],
+   "rodape": "Ferramentas comerciais > Respostas rápidas. Na conversa, digite / e escolha."},
+  {"tipo": "lista", "tag": "Ajuste 3",
+   "titulo": "Etiqueta \"Pedido de Natal\"",
+   "itens": [["planilha", "Crie a etiqueta em Ferramentas comerciais > Etiquetas"], ["olho", "Marque cada conversa que virou pedido"], ["maleta", "No fim do dia, filtre e confira quem ainda falta atender"]]},
+  {"tipo": "lista", "tag": "Ajuste 4",
+   "titulo": "Catálogo com os produtos de Natal",
+   "itens": [["maleta", "Fotos e preços atualizados no catálogo"], ["conexao", "Mande o link do catálogo em vez de responder item por item"]]},
+  {"tipo": "lista", "tag": "Ajuste 5",
+   "titulo": "Prazo final no status",
+   "itens": [["sino", "Poste: \"Último dia para pedidos de Natal: [20/12]\""], ["olho", "Repita alguns dias antes e no próprio dia"]]},
+  {"tipo": "cta", "titulo": "Quer os modelos prontos? Comente AUTOMAÇÃO",
+   "texto": "Eu te mando o guia grátis da sua primeira automação no WhatsApp."}
+]
